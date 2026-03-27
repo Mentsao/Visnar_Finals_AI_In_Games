@@ -87,29 +87,35 @@ public class UnitController : MonoBehaviour
     {
         if (Target == null) return;
         Anim.SetTrigger(AttackHash);
+    }
 
-        switch (type)
+    // --- ANIMATION EVENT RECEIVERS ---
+
+    public void AnimationEvent_FireProjectile()
+    {
+        if (Target == null || IsDead) return;
+
+        if (type == UnitType.Thrower1 || type == UnitType.Thrower2)
         {
-            case UnitType.Kicker:
-                float finalDamage = (Random.value <= 0.40f) ? damage * 3 : damage;
-                Target.TakeDamage(finalDamage);
-                break;
-            case UnitType.Puncher:
-                Target.TakeDamage(damage);
-                break;
-            case UnitType.Thrower1:
-            case UnitType.Thrower2:
-                LaunchProjectile();
-                break;
+            if (projectilePrefab && firePoint)
+            {
+                var proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
+                proj.GetComponent<Projectile>().Setup(Target.transform, damage);
+            }
         }
     }
 
-    private void LaunchProjectile()
+    public void AnimationEvent_ApplyMeleeDamage()
     {
-        if (projectilePrefab && firePoint)
+        if (Target == null || IsDead) return;
+
+        if (type == UnitType.Puncher || type == UnitType.Kicker)
         {
-            var proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
-            proj.GetComponent<Projectile>().Setup(Target.transform, damage);
+            float finalDamage = (type == UnitType.Kicker && Random.value <= 0.40f)
+                ? damage * 3
+                : damage;
+
+            Target.TakeDamage(finalDamage);
         }
     }
 
